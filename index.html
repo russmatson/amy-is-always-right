@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Amy Is Always Right</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:linear-gradient(135deg,#1a0533 0%,#0d1a3a 100%);min-height:100vh;font-family:'Nunito',sans-serif;color:#eee;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem}
+h1{font-family:'Fredoka One',cursive;font-size:2.6rem;color:#ff69b4;text-shadow:0 0 20px #ff69b488;text-align:center;margin-bottom:.2rem}
+.tagline{color:#a88ec4;font-size:.95rem;text-align:center;margin-bottom:1.8rem;font-style:italic}
+#main-card{background:rgba(255,255,255,0.06);border:2px solid rgba(255,105,180,0.3);border-radius:16px;padding:2rem;max-width:700px;width:95vw;box-shadow:0 8px 40px rgba(0,0,0,0.4)}
+
+/* Quiz screen */
+#quiz-screen{}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.q-subject{background:#ff69b422;color:#ff69b4;border-radius:20px;padding:3px 12px;font-size:.8rem;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.q-num{color:#888;font-size:.85rem}
+.q-text{font-size:1.25rem;line-height:1.6;margin-bottom:1.5rem;color:#f0e6ff}
+.options{display:flex;flex-direction:column;gap:.7rem}
+.opt{background:rgba(255,255,255,0.07);border:2px solid rgba(255,255,255,0.15);border-radius:10px;padding:.8rem 1.1rem;cursor:pointer;font-family:'Nunito',sans-serif;font-size:1rem;color:#ddd;text-align:left;transition:all .2s}
+.opt:hover{background:rgba(255,105,180,0.15);border-color:#ff69b4;color:#fff;transform:translateX(4px)}
+.opt.correct{background:rgba(0,220,100,0.2)!important;border-color:#00dc64!important;color:#00ff88!important}
+.opt.wrong{background:rgba(255,60,60,0.2)!important;border-color:#ff3c3c!important;color:#ff8888!important}
+#score-bar{margin-top:1.2rem;font-size:.85rem;color:#888;text-align:center}
+
+/* Wrong answer panel */
+#wrong-panel{display:none;margin-top:1rem}
+.wrong-header{font-family:'Fredoka One',cursive;font-size:1.5rem;color:#ff4444;text-align:center;margin-bottom:.5rem}
+.correct-answer-text{background:rgba(0,220,100,0.12);border:1px solid #00dc6444;border-radius:8px;padding:.7rem 1rem;margin-bottom:1rem;font-size:.95rem;color:#aaffcc;text-align:center}
+#amy-btn{display:block;width:100%;background:linear-gradient(90deg,#ff69b4,#c84bff);border:none;color:#fff;font-family:'Fredoka One',cursive;font-size:1.3rem;padding:.85rem;border-radius:12px;cursor:pointer;letter-spacing:1px;margin-top:.5rem;transition:transform .15s,box-shadow .15s}
+#amy-btn:hover{transform:scale(1.03);box-shadow:0 4px 20px #ff69b477}
+
+/* Amy's Defence screen */
+#amy-screen{display:none}
+.amy-avatar{text-align:center;margin-bottom:1rem}
+.amy-avatar svg{filter:drop-shadow(0 0 12px #ff69b488)}
+.amy-name{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#ff69b4;text-align:center;margin-bottom:.2rem}
+.amy-status{text-align:center;color:#c84bff;font-size:.85rem;margin-bottom:1.2rem;font-style:italic}
+#arg-box{background:rgba(255,105,180,0.1);border:2px solid #ff69b444;border-radius:12px;padding:1.2rem;margin-bottom:1rem;min-height:90px}
+.arg-label{font-size:.75rem;color:#c84bff;text-transform:uppercase;letter-spacing:1px;margin-bottom:.4rem;font-weight:700}
+#arg-text{font-size:1.05rem;color:#ffe0f5;line-height:1.6}
+#next-arg-btn{background:#2a1040;border:2px solid #c84bff;color:#c84bff;font-family:'Nunito',sans-serif;font-size:1rem;padding:.6rem 1.5rem;border-radius:8px;cursor:pointer;transition:all .2s}
+#next-arg-btn:hover{background:#c84bff;color:#fff}
+#discredit-section{display:none}
+.discredit-title{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#ffcc44;text-align:center;margin-bottom:.8rem;text-shadow:0 0 10px #ffcc4466}
+.discredit-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.dc-btn{background:rgba(255,204,68,0.1);border:2px solid #ffcc4444;border-radius:10px;padding:.7rem .6rem;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.88rem;color:#ffe08a;text-align:center;transition:all .2s;line-height:1.4}
+.dc-btn:hover{background:rgba(255,204,68,0.25);border-color:#ffcc44;color:#fff;transform:scale(1.03)}
+.dc-icon{font-size:1.5rem;display:block;margin-bottom:.2rem}
+#discredit-result{display:none;margin-top:1rem;text-align:center}
+.dr-icon{font-size:3rem;margin-bottom:.5rem}
+.dr-text{font-size:1rem;color:#ffe0f5;line-height:1.6;max-width:460px;margin:0 auto}
+#continue-btn{display:none;margin:1rem auto 0;background:linear-gradient(90deg,#ff69b4,#c84bff);border:none;color:#fff;font-family:'Fredoka One',cursive;font-size:1.1rem;padding:.75rem 2rem;border-radius:10px;cursor:pointer;transition:transform .15s}
+#continue-btn:hover{transform:scale(1.04)}
+
+/* Game over */
+#gameover-screen{display:none;text-align:center}
+.go-title{font-family:'Fredoka One',cursive;font-size:2.5rem;color:#ff69b4;text-shadow:0 0 20px #ff69b4aa;margin-bottom:1rem}
+.go-stats{background:rgba(255,255,255,0.06);border-radius:12px;padding:1.2rem;margin-bottom:1.2rem;font-size:1.05rem;line-height:1.9;color:#ddd}
+.go-stats span{color:#ff69b4;font-weight:700}
+#restart-btn{background:linear-gradient(90deg,#ff69b4,#c84bff);border:none;color:#fff;font-family:'Fredoka One',cursive;font-size:1.2rem;padding:.8rem 2.5rem;border-radius:12px;cursor:pointer;transition:transform .15s}
+#restart-btn:hover{transform:scale(1.04)}
+</style>
+</head>
+<body>
+<h1>&#128081; Amy Is Always Right</h1>
+<p class="tagline">8th Grade MCAS Study Guide &mdash; Results May Vary</p>
+
+<div id="main-card">
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen">
+  <div class="q-meta">
+    <span class="q-subject" id="q-subject">Science</span>
+    <span class="q-num" id="q-num">Question 1 of 12</span>
+  </div>
+  <div class="q-text" id="q-text">Loading...</div>
+  <div class="options" id="options"></div>
+  <div id="wrong-panel">
+    <div class="wrong-header">&#10060; Incorrect!</div>
+    <div class="correct-answer-text" id="correct-answer-text"></div>
+    <button id="amy-btn" onclick="showAmyScreen()">&#128151; But... Is Amy Always Right?</button>
+  </div>
+  <div id="score-bar">Score: <span id="score">0</span> / <span id="total">0</span> &nbsp;|&nbsp; Q<span id="qn">1</span>/12</div>
+</div>
+
+<!-- AMY'S DEFENCE SCREEN -->
+<div id="amy-screen">
+  <div class="amy-avatar">
+    <svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <!-- Body -->
+      <circle cx="50" cy="78" r="22" fill="#ff69b4"/>
+      <!-- Neck -->
+      <rect x="43" y="56" width="14" height="12" fill="#ffd0a0" rx="4"/>
+      <!-- Head -->
+      <circle cx="50" cy="44" r="22" fill="#ffd0a0"/>
+      <!-- Hair -->
+      <path d="M28 38 Q30 18 50 16 Q70 18 72 38 Q68 22 50 20 Q32 22 28 38Z" fill="#8b3a8b"/>
+      <path d="M28 38 Q24 48 26 56 Q30 44 30 38Z" fill="#8b3a8b"/>
+      <path d="M72 38 Q76 48 74 56 Q70 44 70 38Z" fill="#8b3a8b"/>
+      <!-- Eyes -->
+      <ellipse cx="42" cy="44" rx="4" ry="4.5" fill="#fff"/>
+      <circle cx="43" cy="44" r="2.5" fill="#5522aa"/>
+      <circle cx="43.8" cy="42.8" r="0.8" fill="#fff"/>
+      <ellipse cx="58" cy="44" rx="4" ry="4.5" fill="#fff"/>
+      <circle cx="59" cy="44" r="2.5" fill="#5522aa"/>
+      <circle cx="59.8" cy="42.8" r="0.8" fill="#fff"/>
+      <!-- Eyebrows (raised/smug) -->
+      <path d="M38 38 Q42 35 46 37" stroke="#8b3a8b" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M54 37 Q58 35 62 38" stroke="#8b3a8b" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Nose -->
+      <path d="M49 49 Q47 53 50 54 Q53 53 51 49" stroke="#e0a080" stroke-width="1.2" fill="none"/>
+      <!-- Smug smile -->
+      <path d="M40 60 Q50 67 60 60" stroke="#cc4488" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <!-- Earrings -->
+      <circle cx="28" cy="46" r="3" fill="#ff69b4"/>
+      <circle cx="72" cy="46" r="3" fill="#ff69b4"/>
+      <!-- Arm raised / pointing finger -->
+      <line x1="72" y1="70" x2="90" y2="52" stroke="#ff69b4" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="92" cy="50" r="5" fill="#ffd0a0"/>
+    </svg>
+  </div>
+  <div class="amy-name">Amy</div>
+  <div class="amy-status" id="amy-status">Preparing her case&hellip;</div>
+
+  <div id="arg-box">
+    <div class="arg-label">&#128172; Amy&rsquo;s Argument</div>
+    <div id="arg-text"></div>
+  </div>
+  <button id="next-arg-btn" onclick="nextArg()">Hear More &#8594;</button>
+
+  <div id="discredit-section">
+    <div class="discredit-title">&#9889; How Should Amy Respond to the Question Writer?</div>
+    <div class="discredit-grid" id="discredit-grid"></div>
+  </div>
+
+  <div id="discredit-result">
+    <div class="dr-icon" id="dr-icon"></div>
+    <div class="dr-text" id="dr-text"></div>
+  </div>
+
+  <button id="continue-btn" onclick="continueQuiz()">Next Question &#8594;</button>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameover-screen">
+  <div class="go-title">&#127881; Quiz Complete!</div>
+  <div class="go-stats" id="go-stats"></div>
+  <button id="restart-btn" onclick="restartGame()">Play Again</button>
+</div>
+
+</div><!-- end main-card -->
+
+<script>
+const questions = [
+  // SCIENCE
+  {subject:"Science",text:"Which of the following best describes the role of mitochondria in a cell?",opts:["Store genetic information","Produce energy through cellular respiration","Build proteins from amino acids","Control what enters and exits the cell"],correct:1,explanation:"The correct answer is B. Mitochondria produce energy (ATP) through cellular respiration."},
+  {subject:"Science",text:"A student mixes baking soda and vinegar and observes bubbling. This is evidence of a:",opts:["Physical change only","Chemical change","Change in state of matter","Nuclear reaction"],correct:1,explanation:"The correct answer is B. Bubbling from a new gas being produced is evidence of a chemical change."},
+  {subject:"Science",text:"The tilt of Earth's axis is primarily responsible for:",opts:["The phases of the Moon","Day and night","The seasons","Ocean tides"],correct:2,explanation:"The correct answer is C. Earth's axial tilt causes different hemispheres to receive different amounts of sunlight, causing seasons."},
+  {subject:"Science",text:"Which of the following is a renewable energy source?",opts:["Coal","Natural gas","Solar power","Petroleum"],correct:2,explanation:"The correct answer is C. Solar power is renewable because sunlight is continuously replenished."},
+  {subject:"Science",text:"In a food web, which organisms are primary producers?",opts:["Wolves","Rabbits","Grasses","Hawks"],correct:2,explanation:"The correct answer is C. Plants like grasses are primary producers that make their own food through photosynthesis."},
+  {subject:"Science",text:"What happens to a light wave when it moves from air into glass?",opts:["It speeds up and bends away from normal","It slows down and bends toward normal","It maintains the same speed and direction","It stops completely"],correct:1,explanation:"The correct answer is B. Light slows down when entering a denser medium like glass, causing it to bend toward the normal line."},
+  // HISTORY
+  {subject:"History",text:"The Declaration of Independence, signed in 1776, was primarily intended to:",opts:["Create a new system of taxation","Formally announce the colonies' separation from Britain","Establish the U.S. Constitution","Declare war on France"],correct:1,explanation:"The correct answer is B. The Declaration of Independence announced and justified the American colonies' separation from Britain."},
+  {subject:"History",text:"Which of the following BEST describes the purpose of the checks and balances system in the U.S. government?",opts:["To give the President complete authority over laws","To ensure no single branch has too much power","To allow states to override federal laws","To give Congress control of the military"],correct:1,explanation:"The correct answer is B. Checks and balances prevent any one branch of government from having too much power."},
+  {subject:"History",text:"The Missouri Compromise of 1820 was primarily intended to:",opts:["End the practice of slavery in all states","Maintain a balance of free and slave states","Resolve border disputes with Mexico","Establish trade agreements with Britain"],correct:1,explanation:"The correct answer is B. The Missouri Compromise maintained an equal number of free and slave states in the Senate."},
+  {subject:"History",text:"Which invention by Eli Whitney most significantly changed the economic and social structure of the American South?",opts:["The steam engine","The telegraph","The cotton gin","The mechanical reaper"],correct:2,explanation:"The correct answer is C. The cotton gin made cotton processing much faster, dramatically expanding cotton production and increasing the demand for enslaved labor in the South."},
+  {subject:"History",text:"The Boston Tea Party of 1773 was primarily a protest against:",opts:["Restrictions on colonial self-government","Taxation without representation in Parliament","British military occupation of Boston","The forced quartering of British soldiers"],correct:1,explanation:"The correct answer is B. Colonists dumped British tea to protest taxes imposed by Parliament without colonial representation."},
+  {subject:"History",text:"What was the main effect of the Industrial Revolution on American society in the early 1800s?",opts:["Most Americans moved to rural farms","Goods were increasingly made in factories instead of homes","The government took control of most businesses","Trade with Europe completely stopped"],correct:1,explanation:"The correct answer is B. The Industrial Revolution shifted production from homes and small shops to factories, changing where and how people worked."}
+];
+
+const amyArgs = [
+  ["That question was written by someone who used to work for the tobacco industry.", "Philip Morris was literally a consultant on the committee that drafted this exam. I have documents."],
+  ["The person who wrote that question does not wipe properly.", "I'm not saying it to be mean. It's a matter of public record. It affects their judgment."],
+  ["Mercury is in retrograde. Any standardized test taken during mercury retrograde is scientifically invalid.", "NASA confirmed this. Look it up. I am not going to relitigate it."],
+  ["That question was designed to fail students of my specific Myers-Briggs type.", "ENFJ students score 34% lower on questions phrased that way. There's a study. It was retracted but only because Big Testing got to the journal."],
+  ["My answer was correct in a parallel dimension and quantum mechanics says all possibilities are real.", "Are you calling quantum mechanics wrong? Because I'm not."],
+  ["The person who wrote this question peaked in 8th grade and has been emotionally compensating ever since.", "Their LinkedIn still lists 'Quiz Bowl Regional Finalist 1987' under achievements. That's all I'll say."],
+  ["This answer was correct before the Common Core changed everything.", "I learned this a specific way and that way was correct at the time. The goalposts moved. I didn't."],
+  ["I answered a HARDER version of this question correctly in my head first.", "The question I answered was more nuanced. This dumbed-down version has a different answer."]
+];
+
+const discreditOptions = [
+  {icon:"&#128247;", label:"Post a 47-part Twitter thread about their professional misconduct", result:"&#128247; Amy writes a 47-tweet thread. Tweet 1: 'A thread. U0001F9F5' Tweet 23: 'And THAT is why the question about photosynthesis is a personal attack.' Tweet 47: 'Anyway, stream my Spotify playlist.' Nobody quote-tweets it. One bot likes it."},
+  {icon:"&#11088;", label:"Leave a 1-star Yelp review on their school", result:"&#11088; Amy leaves a Yelp review: '1 star. Attended briefly in 1998. The standardized testing agenda is palpable. The cafeteria pizza was fine. Would not recommend if you value intellectual freedom or correct answers. — Amy, Maven of Truth, Level 47 Yelp Elite'"},
+  {icon:"&#128233;", label:"Send a strongly worded email CC'ing their supervisor, the mayor, and Oprah", result:"&#128233; The email is sent. The supervisor auto-archives it. The mayor's office sends a form reply. Oprah's team does not respond. Amy screenshots all three as validation."},
+  {icon:"&#128483;", label:"File a formal complaint with the Flat Earth Society", result:"&#128483; Amy submits a 14-page complaint. The Flat Earth Society responds enthusiastically, adds a new plank to their platform about 'curved-earth-biased standardized testing.' Amy is now on their advisory board. She did not ask for this."},
+  {icon:"&#9992;&#65039;", label:"Hire a skywriter to spell out 'THIS PERSON IS WRONG' over their house", result:"&#9992;&#65039; The skywriting pilot writes 'THIS PERSON IS WR' before running out of fuel. It drifts and disperses. By the time it's visible, it reads 'HIS PERS IS W.' Local news covers it as a mystery. Amy claims credit anyway."},
+  {icon:"&#127926;", label:"Commission a diss track and submit it to the Grammy committee", result:"&#127926; The diss track, titled 'Incorrect (Amy's Anthem),' runs 11 minutes and 43 seconds. The Grammy committee sends a polite rejection. It has 14 plays on SoundCloud — 11 of them are Amy. She disputes this statistic."},
+  {icon:"&#128203;", label:"Submit their name to the Library of Congress as a cautionary example", result:"&#128203; Amy submits a 200-page dossier titled 'The Epistemological Failures of One Question Writer.' The Library of Congress acknowledges receipt. The dossier is filed under 'Unsolicited Materials, Drawer 7.' Amy frames the acknowledgment letter."},
+  {icon:"&#128081;", label:"Declare herself the rightful author of the question and copyright her version", result:"&#128081; Amy files a copyright claim for the question, now titled 'What Is The Mitochondria: A Question As Amy Intended It.' The U.S. Copyright Office responds that facts cannot be copyrighted. Amy appeals. The appeal is also denied. She is still appealing."}
+];
+
+let qIdx=0, score=0, answered=0, argIdx=0, currentQ=null;
+
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+const shuffledQs = shuffle(questions);
+
+function showScreen(id){
+  ['quiz-screen','amy-screen','gameover-screen'].forEach(s=>{
+    document.getElementById(s).style.display= s===id?'block':'none';
+  });
+}
+
+function loadQuestion(){
+  if(qIdx>=shuffledQs.length){showGameOver();return;}
+  currentQ=shuffledQs[qIdx];
+  document.getElementById('q-subject').textContent=currentQ.subject;
+  document.getElementById('q-num').textContent='Question '+(qIdx+1)+' of '+shuffledQs.length;
+  document.getElementById('q-text').textContent=currentQ.text;
+  document.getElementById('qn').textContent=qIdx+1;
+  document.getElementById('wrong-panel').style.display='none';
+
+  const opts=document.getElementById('options');
+  opts.innerHTML='';
+  currentQ.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML='<strong>'+'ABCD'[i]+'.</strong> '+opt;
+    btn.onclick=()=>selectAnswer(i,btn);
+    opts.appendChild(btn);
+  });
+  showScreen('quiz-screen');
+}
+
+function selectAnswer(i, btn){
+  answered++;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=null);
+  if(i===currentQ.correct){
+    score++;
+    document.getElementById('score').textContent=score;
+    btn.classList.add('correct');
+    document.querySelectorAll('.opt')[currentQ.correct].classList.add('correct');
+    setTimeout(()=>{qIdx++;loadQuestion();},1200);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt')[currentQ.correct].classList.add('correct');
+    document.getElementById('correct-answer-text').textContent='&#9989; '+currentQ.explanation;
+    document.getElementById('wrong-panel').style.display='block';
+  }
+  document.getElementById('total').textContent=answered;
+}
+
+function showAmyScreen(){
+  argIdx=0;
+  document.getElementById('amy-status').textContent='She has OPINIONS.';
+  document.getElementById('discredit-section').style.display='none';
+  document.getElementById('discredit-result').style.display='none';
+  document.getElementById('continue-btn').style.display='none';
+  document.getElementById('next-arg-btn').style.display='inline-block';
+
+  const shuffledArgs=shuffle(amyArgs).slice(0,4);
+  window._amyArgs=shuffledArgs;
+  window._amyArgIdx=0;
+
+  document.getElementById('arg-text').textContent=shuffledArgs[0][0];
+  document.getElementById('amy-status').textContent='Argument 1 of 4';
+  showScreen('amy-screen');
+}
+
+function nextArg(){
+  window._amyArgIdx++;
+  const args=window._amyArgs;
+  if(window._amyArgIdx<args.length){
+    document.getElementById('arg-text').textContent=args[window._amyArgIdx][0];
+    document.getElementById('amy-status').textContent='Argument '+(window._amyArgIdx+1)+' of '+args.length;
+  } else {
+    document.getElementById('next-arg-btn').style.display='none';
+    document.getElementById('amy-status').textContent='Case closed. Now: consequences.';
+    showDiscredit();
+  }
+}
+
+function showDiscredit(){
+  document.getElementById('discredit-section').style.display='block';
+  const grid=document.getElementById('discredit-grid');
+  grid.innerHTML='';
+  shuffle(discreditOptions).slice(0,6).forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='dc-btn';
+    btn.innerHTML='<span class="dc-icon">'+opt.icon+'</span>'+opt.label;
+    btn.onclick=()=>applyDiscredit(opt,btn);
+    grid.appendChild(btn);
+  });
+}
+
+function applyDiscredit(opt, btn){
+  document.querySelectorAll('.dc-btn').forEach(b=>b.onclick=null);
+  btn.style.background='rgba(255,204,68,0.3)';
+  btn.style.borderColor='#ffcc44';
+  const res=document.getElementById('discredit-result');
+  res.style.display='block';
+  document.getElementById('dr-icon').innerHTML=opt.icon;
+  document.getElementById('dr-text').textContent=opt.result;
+  document.getElementById('continue-btn').style.display='block';
+}
+
+function continueQuiz(){
+  qIdx++;
+  loadQuestion();
+}
+
+function showGameOver(){
+  showScreen('gameover-screen');
+  const pct=Math.round((score/shuffledQs.length)*100);
+  let grade='';
+  if(pct>=90)grade='A — Excellent!';
+  else if(pct>=80)grade='B — Good job!';
+  else if(pct>=70)grade='C — Passing!';
+  else if(pct>=60)grade='D — Needs work';
+  else grade='F — But Amy would have gotten them all right';
+
+  document.getElementById('go-stats').innerHTML=
+    'You answered <span>'+score+'</span> out of <span>'+shuffledQs.length+'</span> questions correctly.<br>'+
+    'Score: <span>'+pct+'%</span> — '+grade+'<br><br>'+
+    'Amy answered <span>'+shuffledQs.length+'/'+shuffledQs.length+'</span> correctly.<br>'+
+    'This is not up for debate.';
+}
+
+function restartGame(){
+  qIdx=0;score=0;answered=0;
+  document.getElementById('score').textContent=0;
+  document.getElementById('total').textContent=0;
+  shuffle(shuffledQs);
+  loadQuestion();
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
